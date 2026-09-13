@@ -2995,7 +2995,6 @@
             }
             this.postRenderTasks.forEach(t => t());
             await Promise.allSettled(this.tasks);
-            this.refreshTabStops();
             return result;
         }
         renderTheme(themePart) {
@@ -3956,12 +3955,12 @@ section.${c}>footer { z-index: 1; }
             };
             return mapping[format] ?? format;
         }
-        refreshTabStops() {
+        async refreshTabStops() {
             if (!this.options.experimental)
                 return;
-            setTimeout(() => {
-                updateTabStops(this.currentTabs, this.defaultTabSize, computePixelToPoint());
-            }, 500);
+            this.currentTabs[0]?.span.getBoundingClientRect();
+            await document.fonts?.ready;
+            updateTabStops(this.currentTabs, this.defaultTabSize, computePixelToPoint());
         }
         createElementNS(ns, tagName, props, children) {
             return this.h({ ns, tagName, children, ...props });
@@ -4116,8 +4115,10 @@ section.${c}>footer { z-index: 1; }
         return await renderer.render(document, ops);
     }
     async function renderAsync(data, bodyContainer, styleContainer, userOptions) {
+        const ops = { ...defaultOptions, ...userOptions };
         const doc = await parseAsync(data, userOptions);
-        const nodes = await renderDocument(doc, userOptions);
+        const renderer = new HtmlRenderer();
+        const nodes = await renderer.render(doc, ops);
         styleContainer ?? (styleContainer = bodyContainer);
         styleContainer.innerHTML = "";
         bodyContainer.innerHTML = "";
@@ -4126,6 +4127,7 @@ section.${c}>footer { z-index: 1; }
             c.appendChild(n);
         }
         await flowLinkedTextboxes(bodyContainer);
+        await renderer.refreshTabStops();
         return doc;
     }
 

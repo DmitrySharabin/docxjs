@@ -132,8 +132,9 @@ export class HtmlRenderer {
 
 		await Promise.allSettled(this.tasks);
 
-		this.refreshTabStops();
-
+		// tab stops are not refreshed here: `render` builds the nodes detached, and a
+		// detached node measures as zero. `renderAsync` refreshes them once it has put
+		// them in the document
 		return result;
 	}
 
@@ -1452,13 +1453,29 @@ section.${c}>footer { z-index: 1; }
 		return mapping[format] ?? format;
 	}
 
-	refreshTabStops() {
+	/**
+	 * Places the tab stops by measuring the rendered text around them.
+	 *
+	 * Call this once the rendered nodes are in the document: the measurement reads
+	 * live geometry, and a detached node measures as zero. `renderAsync` does it;
+	 * a caller placing the nodes itself has to.
+	 */
+	async refreshTabStops(): Promise<void> {
 		if (!this.options.experimental)
 			return;
 
-		setTimeout(() => {
-			updateTabStops(this.currentTabs, this.defaultTabSize, computePixelToPoint());
-		}, 500);
+		// a layout pass has to run first: fonts are only requested once something is
+		// laid out with them, and `fonts.ready` waits for the requested ones alone —
+		// awaited before that, it resolves right away
+		this.currentTabs[0]?.span.getBoundingClientRect();
+
+		// measuring against fallback metrics puts the stops where the document's own
+		// fonts would not. This waited on a fixed 500ms instead, which was both a
+		// guess on a slow load and, on a fast one, long enough to be seen: the text
+		// jumped into place after the document was already on screen
+		await (document as any).fonts?.ready;
+
+		updateTabStops(this.currentTabs, this.defaultTabSize, computePixelToPoint());
 	}
 
 	createElementNS(ns: any, tagName: string, props?: Partial<Record<any, any>>, children?: any[]) {

@@ -62,8 +62,12 @@ export async function renderDocument(document: any, userOptions?: Partial<Option
 }
 
 export async function renderAsync(data: Blob | any, bodyContainer: HTMLElement, styleContainer?: HTMLElement, userOptions?: Partial<Options>): Promise<any> {
+	const ops = { ...defaultOptions, ...userOptions };
 	const doc = await parseAsync(data, userOptions);
-	const nodes = await renderDocument(doc, userOptions);
+	// the renderer is kept, not discarded as `renderDocument` does: the tab stops it
+	// collected are placed further down, once the nodes are in the document
+	const renderer = new HtmlRenderer();
+	const nodes = await renderer.render(doc, ops);
 
     styleContainer ??= bodyContainer;
     styleContainer.innerHTML = "";
@@ -77,6 +81,10 @@ export async function renderAsync(data: Blob | any, bodyContainer: HTMLElement, 
     // linked text boxes are laid out over the rendered document: the text can only
     // be split where it actually breaks into lines
     await flowLinkedTextboxes(bodyContainer);
+
+    // tab stops are measured off the live layout, so they are placed last — after
+    // the nodes are in the document and after the text boxes have taken their text
+    await renderer.refreshTabStops();
 
     return doc;
 }
