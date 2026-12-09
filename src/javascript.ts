@@ -15,7 +15,7 @@ export function computePixelToPoint(container: HTMLElement = document.body) {
 	temp.style.width = '100pt';
 	
 	container.appendChild(temp);
-	const result = 100 / temp.offsetWidth;
+	const result = 100 / temp.getBoundingClientRect().width;
 	container.removeChild(temp);
 
 	return result
