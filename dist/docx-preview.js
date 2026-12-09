@@ -3055,8 +3055,8 @@
             for (const style of styles.filter(x => x.basedOn)) {
                 var baseStyle = stylesMap[style.basedOn];
                 if (baseStyle) {
-                    style.paragraphProps = mergeDeep(style.paragraphProps, baseStyle.paragraphProps);
-                    style.runProps = mergeDeep(style.runProps, baseStyle.runProps);
+                    style.paragraphProps = mergeDeep({}, baseStyle.paragraphProps, style.paragraphProps);
+                    style.runProps = mergeDeep({}, baseStyle.runProps, style.runProps);
                     for (const baseValues of baseStyle.styles) {
                         const styleValues = style.styles.find(x => x.target == baseValues.target);
                         if (styleValues) {
