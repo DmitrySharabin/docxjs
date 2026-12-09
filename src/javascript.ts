@@ -24,13 +24,19 @@ export function computePixelToPoint(container: HTMLElement = document.body) {
 /**
  * Applying a tab widens its container, and every measurement taken afterwards is
  * taken against that changed layout: inside a table cell the column grows, more
- * default stops fit into it, and the next tab grows wider still. So all the tabs
- * are measured against the untouched layout first and only then applied.
+ * default stops fit into it, and the next tab grows wider still. So tabs are
+ * measured against the same layout and only then applied, a round at a time: the
+ * first tab of every paragraph, then the second, since it starts where the first ends.
  */
 export function updateTabStops(tabs: { span: HTMLElement, stops: ParagraphTab[] }[], defaultTabSize: Length, pixelToPoint: number = 72 / 96) {
-	const measured = tabs.map(t => measureTabStop(t.span, t.stops, defaultTabSize, pixelToPoint));
+	const paragraphs = [...Map.groupBy(tabs, t => t.span.closest("p")).values()];
 
-	tabs.forEach((t, i) => measured[i] != null && applyTabStop(t.span, measured[i], pixelToPoint));
+	for (let i = 0; paragraphs.some(p => p[i]); i++) {
+		const round = paragraphs.map(p => p[i]).filter(t => t);
+		const measured = round.map(t => measureTabStop(t.span, t.stops, defaultTabSize, pixelToPoint));
+
+		round.forEach((t, j) => measured[j] != null && applyTabStop(t.span, measured[j], pixelToPoint));
+	}
 }
 
 export function updateTabStop(elem: HTMLElement, tabs: ParagraphTab[], defaultTabSize: Length, pixelToPoint: number = 72 / 96) {

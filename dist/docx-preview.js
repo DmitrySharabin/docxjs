@@ -2819,8 +2819,12 @@
         return result;
     }
     function updateTabStops(tabs, defaultTabSize, pixelToPoint = 72 / 96) {
-        const measured = tabs.map(t => measureTabStop(t.span, t.stops, defaultTabSize, pixelToPoint));
-        tabs.forEach((t, i) => measured[i] != null && applyTabStop(t.span, measured[i], pixelToPoint));
+        const paragraphs = [...Map.groupBy(tabs, t => t.span.closest("p")).values()];
+        for (let i = 0; paragraphs.some(p => p[i]); i++) {
+            const round = paragraphs.map(p => p[i]).filter(t => t);
+            const measured = round.map(t => measureTabStop(t.span, t.stops, defaultTabSize, pixelToPoint));
+            round.forEach((t, j) => measured[j] != null && applyTabStop(t.span, measured[j], pixelToPoint));
+        }
     }
     function applyTabStop(elem, { width, leader }, pixelToPoint) {
         elem.innerHTML = "&nbsp;";
