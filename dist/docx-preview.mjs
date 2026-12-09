@@ -2815,7 +2815,14 @@ function computePixelToPoint(container = document.body) {
     return result;
 }
 function updateTabStops(tabs, defaultTabSize, pixelToPoint = 72 / 96) {
-    const paragraphs = [...Map.groupBy(tabs, t => t.span.closest("p")).values()];
+    const groups = new Map();
+    for (const t of tabs) {
+        const p = t.span.closest("p");
+        if (!groups.has(p))
+            groups.set(p, []);
+        groups.get(p).push(t);
+    }
+    const paragraphs = [...groups.values()];
     for (let i = 0; paragraphs.some(p => p[i]); i++) {
         const round = paragraphs.map(p => p[i]).filter(t => t);
         const measured = round.map(t => measureTabStop(t.span, t.stops, defaultTabSize, pixelToPoint));

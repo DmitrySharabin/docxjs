@@ -29,7 +29,18 @@ export function computePixelToPoint(container: HTMLElement = document.body) {
  * first tab of every paragraph, then the second, since it starts where the first ends.
  */
 export function updateTabStops(tabs: { span: HTMLElement, stops: ParagraphTab[] }[], defaultTabSize: Length, pixelToPoint: number = 72 / 96) {
-	const paragraphs = [...Map.groupBy(tabs, t => t.span.closest("p")).values()];
+	const groups = new Map<Element, typeof tabs>();
+
+	for (const t of tabs) {
+		const p = t.span.closest("p");
+
+		if (!groups.has(p))
+			groups.set(p, []);
+
+		groups.get(p).push(t);
+	}
+
+	const paragraphs = [...groups.values()];
 
 	for (let i = 0; paragraphs.some(p => p[i]); i++) {
 		const round = paragraphs.map(p => p[i]).filter(t => t);
