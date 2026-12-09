@@ -2728,7 +2728,7 @@ class values {
         return 'solid';
     }
     static valueOfTblLayout(c) {
-        var type = globalXmlParser.attr(c, "val");
+        var type = globalXmlParser.attr(c, "type");
         return type == "fixed" ? "fixed" : "auto";
     }
     static classNameOfCnfStyle(c) {

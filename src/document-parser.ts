@@ -1649,7 +1649,7 @@ class values {
 	}
 
 	static valueOfTblLayout(c: Element) {
-		var type = xml.attr(c, "val");
+		var type = xml.attr(c, "type");
 		return type == "fixed" ? "fixed" : "auto";
 	}
 
