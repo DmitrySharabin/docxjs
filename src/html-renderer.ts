@@ -209,7 +209,11 @@ export class HtmlRenderer {
 			var baseStyle = stylesMap[style.basedOn];
 
 			if (baseStyle) {
+				// tab stops add up, and a stop at the same position replaces or clears the base's
+				const tabs = keyBy([...baseStyle.paragraphProps?.tabs ?? [], ...style.paragraphProps?.tabs ?? []], t => t.position);
+
 				style.paragraphProps = mergeDeep({}, baseStyle.paragraphProps, style.paragraphProps);
+				style.paragraphProps.tabs = Object.values(tabs);
 				style.runProps = mergeDeep({}, baseStyle.runProps, style.runProps);
 
 				for (const baseValues of baseStyle.styles) {
