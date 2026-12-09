@@ -110,7 +110,8 @@ function measureTabStop(elem: HTMLElement, tabs: ParagraphTab[], defaultTabSize:
 
 		const mul = tab.style == "center" ? 0.5 : 1;
         const nextBB = range.getBoundingClientRect();
-		const offset = nextBB.left + mul * nextBB.width - (pbb.left - marginLeft);
+		// from where the tab starts: the width it has now is the one being replaced
+		const offset = ebb.left + mul * nextBB.width - (pbb.left - marginLeft);
 
 		width = tab.pos - offset * pixelToPoint;
     } else {

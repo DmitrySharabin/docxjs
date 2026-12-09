@@ -2874,7 +2874,7 @@ function measureTabStop(elem, tabs, defaultTabSize, pixelToPoint) {
         }
         const mul = tab.style == "center" ? 0.5 : 1;
         const nextBB = range.getBoundingClientRect();
-        const offset = nextBB.left + mul * nextBB.width - (pbb.left - marginLeft);
+        const offset = ebb.left + mul * nextBB.width - (pbb.left - marginLeft);
         width = tab.pos - offset * pixelToPoint;
     }
     else {
