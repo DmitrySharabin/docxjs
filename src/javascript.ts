@@ -30,20 +30,22 @@ export function computePixelToPoint(container: HTMLElement = document.body) {
 export function updateTabStops(tabs: { span: HTMLElement, stops: ParagraphTab[] }[], defaultTabSize: Length, pixelToPoint: number = 72 / 96) {
 	const measured = tabs.map(t => measureTabStop(t.span, t.stops, defaultTabSize, pixelToPoint));
 
-	tabs.forEach((t, i) => measured[i] != null && applyTabStop(t.span, measured[i]));
+	tabs.forEach((t, i) => measured[i] != null && applyTabStop(t.span, measured[i], pixelToPoint));
 }
 
 export function updateTabStop(elem: HTMLElement, tabs: ParagraphTab[], defaultTabSize: Length, pixelToPoint: number = 72 / 96) {
 	const measured = measureTabStop(elem, tabs, defaultTabSize, pixelToPoint);
 
 	if (measured != null)
-		applyTabStop(elem, measured);
+		applyTabStop(elem, measured, pixelToPoint);
 }
 
-function applyTabStop(elem: HTMLElement, { width, leader }: { width: number, leader: string }) {
+function applyTabStop(elem: HTMLElement, { width, leader }: { width: number, leader: string }, pixelToPoint: number) {
     elem.innerHTML = "&nbsp;";
     elem.style.textDecoration = "inherit";
-    elem.style.wordSpacing = `${width.toFixed(0)}pt`;
+    // the space is part of the width: word-spacing only widens it. Rounding down keeps
+    // a tab that ends at the margin from pushing past it and wrapping
+    elem.style.wordSpacing = `${Math.floor(width - elem.getBoundingClientRect().width * pixelToPoint)}pt`;
 
     switch (leader) {
         case "dot":

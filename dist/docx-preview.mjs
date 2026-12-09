@@ -2816,12 +2816,12 @@ function computePixelToPoint(container = document.body) {
 }
 function updateTabStops(tabs, defaultTabSize, pixelToPoint = 72 / 96) {
     const measured = tabs.map(t => measureTabStop(t.span, t.stops, defaultTabSize, pixelToPoint));
-    tabs.forEach((t, i) => measured[i] != null && applyTabStop(t.span, measured[i]));
+    tabs.forEach((t, i) => measured[i] != null && applyTabStop(t.span, measured[i], pixelToPoint));
 }
-function applyTabStop(elem, { width, leader }) {
+function applyTabStop(elem, { width, leader }, pixelToPoint) {
     elem.innerHTML = "&nbsp;";
     elem.style.textDecoration = "inherit";
-    elem.style.wordSpacing = `${width.toFixed(0)}pt`;
+    elem.style.wordSpacing = `${Math.floor(width - elem.getBoundingClientRect().width * pixelToPoint)}pt`;
     switch (leader) {
         case "dot":
         case "middleDot":
