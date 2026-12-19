@@ -2873,7 +2873,7 @@ function measureTabStop(elem, tabs, defaultTabSize, pixelToPoint) {
         return null;
     let width = 1;
     if (tab.style == "right" || tab.style == "center") {
-        const tabStops = Array.from(p.querySelectorAll(`.${elem.className}`));
+        const tabStops = Array.from(p.querySelectorAll(`.${elem.className}, br`));
         const nextIdx = tabStops.indexOf(elem) + 1;
         const range = document.createRange();
         range.setStart(elem, 1);

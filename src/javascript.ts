@@ -114,7 +114,8 @@ function measureTabStop(elem: HTMLElement, tabs: ParagraphTab[], defaultTabSize:
     let width: number = 1;
 
     if (tab.style == "right" || tab.style == "center") {
-		const tabStops = Array.from(p.querySelectorAll(`.${elem.className}`));
+		// the text after a tab ends at the next tab or at a line break, whichever comes first
+		const tabStops = Array.from(p.querySelectorAll(`.${elem.className}, br`));
 		const nextIdx = tabStops.indexOf(elem) + 1;
         const range = document.createRange();
         range.setStart(elem, 1);
